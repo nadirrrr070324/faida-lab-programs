@@ -1,0 +1,103 @@
+================================================================================
+OPERATING SYSTEMS LABORATORY
+Subject Name : OS (Operating Systems)
+Roll Number  : 25MVCSER0415
+Name         : Nadir Hussain
+Lab Experiment : 1 (Week 1)
+GITHUB LINK  : https://github.com/nadirrrr070324/faida-lab-programs
+================================================================================
+
+EXPERIMENT 1 : MISC COMMANDS, REDIRECTION AND PIPES
+================================================================================
+
+AIM:
+To use miscellaneous Linux commands (date, cal, who, whoami, echo, clear,
+history, wc, sort, grep, find) and redirect their output to files using
+>, >> and pipes.
+
+MISCELLANEOUS COMMANDS:
+
+  date                -> Displays the current date and time.
+  cal                 -> Displays the calendar of the current month.
+  who                 -> Shows who is currently logged on to the system.
+  whoami              -> Displays the current username.
+  echo                -> Prints text to the terminal.
+  clear               -> Clears the terminal screen.
+  history             -> Displays the previously executed commands.
+  wc                  -> Counts lines, words and characters in a file.
+  sort                -> Sorts lines of text in ascending order.
+  grep                -> Searches for a pattern in text/files.
+  find                -> Searches for files and directories in the file system.
+
+REDIRECTION OPERATORS:
+  >    -> Redirects output to a file, overwriting the existing contents.
+  >>   -> Redirects output to a file, appending to existing contents.
+  |    -> Pipe sends output of one command as input to the next command.
+
+SHELL SESSION COMMANDS:
+
+  date > out.txt
+  cal >> out.txt
+  who >> out.txt
+  whoami >> out.txt
+  echo "Hello Linux" > hello.txt
+  clear
+  history > history.txt
+  wc hello.txt
+  echo "banana" > fruits.txt
+  echo "apple" >> fruits.txt
+  echo "cherry" >> fruits.txt
+  echo "mango" >> fruits.txt
+  sort fruits.txt
+  grep "an" fruits.txt
+  find . -name "*.txt"
+  cat fruits.txt | sort | grep "an" | wc -l
+
+SAMPLE OUTPUT:
+
+  $ date
+  Sat Dec 20 10:15:22 IST 2026
+
+  $ cal
+      December 2026
+  Su Mo Tu We Th Fr Sa
+         1  2  3  4  5
+   6  7  8  9 10 11 12
+  13 14 15 16 17 18 19
+  20 21 22 23 24 25 26
+  27 28 29 30 31
+
+  $ who
+  nadir   tty7   2026-12-20 09:20 (:0)
+
+  $ whoami
+  nadir
+
+  $ wc hello.txt
+  1 2 12 hello.txt
+
+  $ sort fruits.txt
+  apple
+  banana
+  cherry
+  mango
+
+  $ grep "an" fruits.txt
+  banana
+  mango
+
+  $ find . -name "*.txt"
+  ./hello.txt
+  ./fruits.txt
+  ./out.txt
+
+  $ cat fruits.txt | sort | grep "an" | wc -l
+  2
+
+RESULT:
+The miscellaneous commands were executed and their outputs were successfully
+redirected and piped using >, >> and | operators.
+
+================================================================================
+END OF EXPERIMENT 1
+================================================================================

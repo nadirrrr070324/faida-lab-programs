@@ -1,0 +1,129 @@
+================================================================================
+OPERATING SYSTEMS LABORATORY
+Subject Name : OS (Operating Systems)
+Roll Number  : 25MVCSER0415
+Name         : Nadir Hussain
+Lab Experiment : 2 (Week 2)
+GITHUB LINK  : https://github.com/nadirrrr070324/faida-lab-programs
+================================================================================
+
+EXPERIMENT 2 : PROCESS MONITORING AND CONTROL WITH SHELL SCRIPTING
+================================================================================
+
+AIM:
+To monitor and control processes using ps, top, kill, jobs, bg and fg, and
+write a shell script that uses variables, conditions and loops to automate
+a file-management task.
+
+PART A - PROCESS CONTROL COMMANDS:
+
+  ps                 -> Displays the currently running processes.
+  ps -ef             -> Displays all processes in full-format listing.
+  top                -> Displays a real-time dynamic view of processes.
+  kill                -> Sends a signal (default SIGTERM) to terminate a process.
+  kill -9 PID        -> Forcefully kills a process (SIGKILL).
+  jobs               -> Lists background jobs of the current shell.
+  bg                 -> Resumes a suspended job in the background.
+  fg                 -> Brings a background/suspended job to the foreground.
+  Ctrl+Z             -> Suspends the foreground job.
+
+COMMANDS USED:
+
+  ps -ef
+  sleep 300 &
+  jobs
+  bg %1
+  fg %1
+  kill 1234
+
+PART B - SHELL SCRIPT (file_manage.sh):
+
+  #!/bin/bash
+  # Automate file management: create, count, rename and delete files
+
+  # Variables
+  DIR="$HOME/OS_Lab_Automation"
+  PREFIX="note"
+  COUNT=5
+
+  # Condition: create waiting directory if it does not exist
+  if [ ! -d "$DIR" ]; then
+      mkdir -p "$DIR"
+      echo "Directory created: $DIR"
+  else
+      echo "Directory already exists: $DIR"
+  fi
+
+  # Loop: create files with a variable name
+  for i in $(seq 1 $COUNT); do
+      echo "This is $PREFIX file number $i" > "$DIR/${PREFIX}_$i.txt"
+  done
+
+  echo "Files created:"
+  ls "$DIR"
+
+  # Condition inside loop: count non-empty files
+  EMPTY=0
+  for file in "$DIR"/*.txt; do
+      if [ ! -s "$file" ]; then
+          EMPTY=$((EMPTY + 1))
+      fi
+  done
+  echo "Empty files found: $EMPTY"
+
+  # Loop: rename all files by adding the .bak suffix
+  for file in "$DIR"/*.txt; do
+      mv "$file" "$file.bak"
+  done
+  echo "Files after rename:"
+  ls "$DIR"
+
+  # Condition: delete .bak files only if the user confirms
+  read -p "Delete all .bak files? (y/n): " ANSWER
+  if [ "$ANSWER" = "y" ]; then
+      rm -f "$DIR"/*.bak
+      echo "All .bak files deleted."
+  else
+      echo "Files kept in: $DIR"
+  fi
+
+RUNNING THE SCRIPT:
+
+  chmod +x file_manage.sh
+  ./file_manage.sh
+
+SAMPLE OUTPUT:
+
+  $ ps -ef | head -5
+  UID      PID  PPID  C STIME TTY      TIME     CMD
+  nadir   1024     1  0 09:20 ?        00:00:00 systemd
+  nadir   1456  1024  0 09:20 pts/0    00:00:00 bash
+  nadir   1590  1456  0 10:02 pts/0    00:00:00 sleep 300
+  nadir   1622  1456  0 10:03 pts/0    00:00:00 ps -ef
+
+  $ sleep 300 &
+  [1] 1590
+
+  $ jobs
+  [1]+  Running   sleep 300 &
+
+  $ kill 1590
+
+  $ ./file_manage.sh
+  Directory created: /home/nadir/OS_Lab_Automation
+  Files created:
+  note_1.txt  note_2.txt  note_3.txt  note_4.txt  note_5.txt
+  Empty files found: 0
+  Files after rename:
+  note_1.txt.bak  note_2.txt.bak  note_3.txt.bak  note_4.txt.bak  note_5.txt.bak
+  Delete all .bak files? (y/n): y
+  All .bak files deleted.
+
+RESULT:
+Processes were monitored and controlled successfully using ps, top, kill,
+jobs, bg and fg, and a shell script using variables, conditions and loops
+automated a file-management task successfully.
+
+================================================================================
+END OF EXPERIMENT 2
+================================================================================

@@ -1,0 +1,137 @@
+================================================================================
+OPERATING SYSTEMS LABORATORY
+Subject Name : OS (Operating Systems)
+Roll Number  : 25MVCSER0415
+Name         : Nadir Hussain
+Lab Experiment : 4 (Week 3 - Part 2)
+GITHUB LINK  : https://github.com/nadirrrr070324/faida-lab-programs
+================================================================================
+
+EXPERIMENT 4 : FILE COPY USING open(), read(), write() AND close()
+================================================================================
+
+AIM:
+To write a program that copies a file using the I/O system calls open(),
+read(), write() and close(), and handles errors returned by each call.
+
+FILE I/O SYSTEM CALLS:
+
+  open()   -> Opens a file and returns a file descriptor (or -1 on error).
+  read()   -> Reads bytes from a file descriptor (returns bytes read, 0 at EOF, -1 on error).
+  write()  -> Writes bytes to a file descriptor (returns bytes written, -1 on error).
+  close()  -> Closes a file descriptor (returns 0 on success, -1 on error).
+
+DESCRIPTION:
+The program takes a source file path and a destination file path as command
+line arguments. It opens the source file in read-only mode and creates (or
+truncates) the destination file. Data is read in chunks and written to the
+destination. Every system call's return value is checked and a descriptive
+error message is printed with perror() on failure.
+
+--------------------------------------------------------------------------------
+PROGRAM (file_copy.c)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
+
+#define BUFFER_SIZE 4096
+
+int main(int argc, char *argv[]) {
+    int src_fd, dst_fd;
+    ssize_t bytes_read, bytes_written;
+    char buffer[BUFFER_SIZE];
+
+    /* Check command line arguments */
+    if (argc != 3) {
+        fprintf(stderr, "Usage: %s <source_file> <destination_file>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    /* Open source file (read only) */
+    src_fd = open(argv[1], O_RDONLY);
+    if (src_fd == -1) {
+        perror("Error opening source file");
+        exit(EXIT_FAILURE);
+    }
+
+    /* Open/create destination file (write, create, truncate) */
+    dst_fd = open(argv[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (dst_fd == -1) {
+        perror("Error opening destination file");
+        close(src_fd);
+        exit(EXIT_FAILURE);
+    }
+
+    /* Copy data in chunks */
+    while ((bytes_read = read(src_fd, buffer, BUFFER_SIZE)) > 0) {
+        bytes_written = write(dst_fd, buffer, bytes_read);
+        if (bytes_written == -1) {
+            perror("Error writing to destination file");
+            close(src_fd);
+            close(dst_fd);
+            exit(EXIT_FAILURE);
+        }
+        if (bytes_written != bytes_read) {
+            fprintf(stderr, "Error: incomplete write occurred\n");
+            close(src_fd);
+            close(dst_fd);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    if (bytes_read == -1) {
+        perror("Error reading source file");
+        close(src_fd);
+        close(dst_fd);
+        exit(EXIT_FAILURE);
+    }
+
+    /* Close both files and check for errors */
+    if (close(src_fd) == -1) {
+        perror("Error closing source file");
+        exit(EXIT_FAILURE);
+    }
+    if (close(dst_fd) == -1) {
+        perror("Error closing destination file");
+        exit(EXIT_FAILURE);
+    }
+
+    printf("File copied successfully: %s -> %s\n", argv[1], argv[2]);
+    return EXIT_SUCCESS;
+}
+
+--------------------------------------------------------------------------------
+COMPILATION AND EXECUTION
+--------------------------------------------------------------------------------
+  gcc file_copy.c -o file_copy
+  ./file_copy source.txt destination.txt
+  cat destination.txt
+  ./file_copy missing.txt destination.txt
+
+--------------------------------------------------------------------------------
+SAMPLE OUTPUT
+--------------------------------------------------------------------------------
+  $ echo "Hello, Operating Systems Lab!" > source.txt
+  $ ./file_copy source.txt destination.txt
+  File copied successfully: source.txt -> destination.txt
+
+  $ cat destination.txt
+  Hello, Operating Systems Lab!
+
+  $ ./file_copy missing.txt destination.txt
+  Error opening source file: No such file or directory
+
+  $ ./file_copy source.txt /root/destination.txt
+  Error opening destination file: Permission denied
+
+RESULT:
+The file was copied successfully using the open(), read(), write() and
+close() system calls, and errors returned by each call were detected
+and handled using perror().
+
+================================================================================
+END OF EXPERIMENT 4
+================================================================================

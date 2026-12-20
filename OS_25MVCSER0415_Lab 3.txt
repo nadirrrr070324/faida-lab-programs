@@ -1,0 +1,136 @@
+================================================================================
+OPERATING SYSTEMS LABORATORY
+Subject Name : OS (Operating Systems)
+Roll Number  : 25MVCSER0415
+Name         : Nadir Hussain
+Lab Experiment : 3 (Week 3 - Part 1)
+GITHUB LINK  : https://github.com/nadirrrr070324/faida-lab-programs
+================================================================================
+
+EXPERIMENT 3 : PROCESS SYSTEM CALLS - fork(), exec(), wait(), getpid(), getppid()
+================================================================================
+
+AIM:
+To write programs that use the process system calls fork(), exec(), wait(),
+getpid() and getppid(), and explain the parent-child relationship from the
+output.
+
+THEORY OF SYSTEM CALLS:
+
+  fork()    -> Creates a new child process. Returns 0 in the child and the
+               child's PID in the parent; returns -1 on failure.
+  exec()    -> Replaces the current process image with a new program.
+  wait()    -> Makes the parent wait until the child terminates; the parent
+               collects the child's exit status.
+  getpid()  -> Returns the process ID (PID) of the calling process.
+  getppid() -> Returns the process ID of the parent of the calling process.
+
+--------------------------------------------------------------------------------
+PROGRAM 1 - fork() AND getpid() / getppid() (fork_demo.c)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+int main() {
+    pid_t pid = fork();
+
+    if (pid < 0) {
+        perror("fork failed");
+        return 1;
+    }
+    else if (pid == 0) {
+        /* Child process */
+        printf("Child  : PID = %d, Parent PID = %d\n",
+               getpid(), getppid());
+    }
+    else {
+        /* Parent process */
+        printf("Parent : PID = %d, Child PID = %d\n",
+               getpid(), pid);
+        wait(NULL);   /* Wait for child to finish */
+        printf("Parent : Child process completed.\n");
+    }
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+PROGRAM 2 - exec() WITH fork() AND wait() (exec_demo.c)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+int main() {
+    pid_t pid = fork();
+
+    if (pid < 0) {
+        perror("fork failed");
+        return 1;
+    }
+    else if (pid == 0) {
+        printf("Child  : PID = %d, Parent PID = %d\n",
+               getpid(), getppid());
+        /* Replace child process image with the 'ls' command */
+        execlp("ls", "ls", "-l", NULL);
+        /* If exec returns, it failed */
+        perror("exec failed");
+        return 1;
+    }
+    else {
+        printf("Parent : PID = %d, Child PID = %d\n",
+               getpid(), pid);
+        wait(NULL);   /* Wait for child (ls) to complete */
+        printf("Parent : Child exec completed.\n");
+    }
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+COMPILATION AND EXECUTION
+--------------------------------------------------------------------------------
+  gcc fork_demo.c -o fork_demo
+  ./fork_demo
+
+  gcc exec_demo.c -o exec_demo
+  ./exec_demo
+
+--------------------------------------------------------------------------------
+SAMPLE OUTPUT
+--------------------------------------------------------------------------------
+  $ ./fork_demo
+  Parent : PID = 4210, Child PID = 4211
+  Child  : PID = 4211, Parent PID = 4210
+  Parent : Child process completed.
+
+  $ ./exec_demo
+  Parent : PID = 4230, Child PID = 4231
+  Child  : PID = 4231, Parent PID = 4230
+  total 16
+  -rwxr-xr-x 1 nadir nadir 16712 Dec 20 10:30 exec_demo
+  -rw-r--r-- 1 nadir nadir   512 Dec 20 10:28 exec_demo.c
+  Parent : Child exec completed.
+
+EXPLANATION OF PARENT-CHILD RELATIONSHIP:
+  - After fork(), two identical processes exist: the parent and the child.
+  - The child's getppid() equals the parent's getpid() (e.g. 4230),
+    which proves that the child is directly created by the parent.
+  - The parent receives the child's PID (e.g. 4231) as the return value
+    of fork(), while the child receives 0.
+  - wait() blocks the parent until the child exits, preventing the child
+    from becoming a zombie process and allowing the parent to collect its
+    exit status.
+  - In exec_demo, the child process image is replaced by 'ls' using exec()
+
+RESULT:
+Programs using fork(), exec(), wait(), getpid() and getppid() were compiled
+and executed successfully, and the parent-child relationship was verified
+from the output.
+
+================================================================================
+END OF EXPERIMENT 3
+================================================================================
